@@ -1,0 +1,17 @@
+{
+  "run_name": "gelu2_variant",
+  "activation": "gelu2",
+  "val_bpb": 1.2192321337677523,
+  "training_seconds": 229.88485479354858,
+  "total_seconds": 302.00119948387146,
+  "peak_vram_mb": 11701.95166015625,
+  "mfu_percent": 5.372652051796181,
+  "total_tokens_M": 52.4288,
+  "num_steps": 400,
+  "num_params_M": 50.332176,
+  "depth": 8,
+  "total_batch_size": 131072,
+  "device_batch_size": 32,
+  "time_budget": 300.0,
+  "max_steps": 400
+}

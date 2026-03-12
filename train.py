@@ -9,9 +9,11 @@ os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
 os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
 
 import gc
+import json
 import math
 import time
 from dataclasses import dataclass, asdict
+from pathlib import Path
 
 import torch
 import torch.nn as nn
@@ -38,6 +40,7 @@ class GPTConfig:
     n_kv_head: int = 6
     n_embd: int = 768
     window_pattern: str = "SSSL"
+    activation: str = "relu2"
 
 
 def norm(x):
@@ -99,12 +102,18 @@ class CausalSelfAttention(nn.Module):
 class MLP(nn.Module):
     def __init__(self, config):
         super().__init__()
+        self.activation = config.activation
         self.c_fc = nn.Linear(config.n_embd, 4 * config.n_embd, bias=False)
         self.c_proj = nn.Linear(4 * config.n_embd, config.n_embd, bias=False)
 
     def forward(self, x):
         x = self.c_fc(x)
-        x = F.relu(x).square()
+        if self.activation == "relu2":
+            x = F.relu(x).square()
+        elif self.activation == "gelu2":
+            x = F.gelu(x).square()
+        else:
+            raise ValueError(f"Unsupported activation: {self.activation}")
         x = self.c_proj(x)
         return x
 
@@ -435,7 +444,7 @@ HEAD_DIM = 128          # target head dimension for attention
 WINDOW_PATTERN = "SSSL" # sliding window pattern: L=full, S=half context
 
 # Optimization
-TOTAL_BATCH_SIZE = 2**19 # ~524K tokens per optimizer step
+TOTAL_BATCH_SIZE = int(os.environ.get("AR_TOTAL_BATCH_SIZE", str(2**19))) # ~524K tokens per optimizer step
 EMBEDDING_LR = 0.6      # learning rate for token embeddings (Adam)
 UNEMBEDDING_LR = 0.004  # learning rate for lm_head (Adam)
 MATRIX_LR = 0.04        # learning rate for matrix parameters (Muon)
@@ -448,7 +457,11 @@ FINAL_LR_FRAC = 0.0     # final LR as fraction of initial
 
 # Model size
 DEPTH = 8               # number of transformer layers
-DEVICE_BATCH_SIZE = 128  # per-device batch size (reduce if OOM)
+DEVICE_BATCH_SIZE = int(os.environ.get("AR_DEVICE_BATCH_SIZE", "128"))  # per-device batch size (reduce if OOM)
+ACTIVATION = os.environ.get("AR_ACTIVATION", "relu2")
+MAX_STEPS = int(os.environ.get("AR_MAX_STEPS", "0"))
+RUN_NAME = os.environ.get("AR_RUN_NAME", "")
+ANALYSIS_ROOT = os.environ.get("AR_ANALYSIS_ROOT", "")
 
 # ---------------------------------------------------------------------------
 # Setup: tokenizer, model, optimizer, dataloader
@@ -473,7 +486,7 @@ def build_model_config(depth):
     return GPTConfig(
         sequence_len=MAX_SEQ_LEN, vocab_size=vocab_size,
         n_layer=depth, n_head=num_heads, n_kv_head=num_heads, n_embd=model_dim,
-        window_pattern=WINDOW_PATTERN,
+        window_pattern=WINDOW_PATTERN, activation=ACTIVATION,
     )
 
 config = build_model_config(DEPTH)
@@ -511,7 +524,16 @@ train_loader = make_dataloader(tokenizer, DEVICE_BATCH_SIZE, MAX_SEQ_LEN, "train
 x, y, epoch = next(train_loader)  # prefetch first batch
 
 print(f"Time budget: {TIME_BUDGET}s")
+if MAX_STEPS > 0:
+    print(f"Step budget: {MAX_STEPS}")
 print(f"Gradient accumulation steps: {grad_accum_steps}")
+print(f"Activation: {ACTIVATION}")
+
+run_dir = None
+curve_rows = []
+if RUN_NAME and ANALYSIS_ROOT:
+    run_dir = Path(ANALYSIS_ROOT) / RUN_NAME
+    run_dir.mkdir(parents=True, exist_ok=True)
 
 # Schedules (all based on progress = training_time / TIME_BUDGET)
 
@@ -552,7 +574,10 @@ while True:
         x, y, epoch = next(train_loader)
 
     # Progress and schedules
-    progress = min(total_training_time / TIME_BUDGET, 1.0)
+    if MAX_STEPS > 0:
+        progress = min(step / MAX_STEPS, 1.0)
+    else:
+        progress = min(total_training_time / TIME_BUDGET, 1.0)
     lrm = get_lr_multiplier(progress)
     muon_momentum = get_muon_momentum(step)
     muon_weight_decay = get_weight_decay(progress)
@@ -585,9 +610,20 @@ while True:
     pct_done = 100 * progress
     tok_per_sec = int(TOTAL_BATCH_SIZE / dt)
     mfu = 100 * num_flops_per_token * TOTAL_BATCH_SIZE / dt / H100_BF16_PEAK_FLOPS
-    remaining = max(0, TIME_BUDGET - total_training_time)
+    remaining = max(0, MAX_STEPS - step) if MAX_STEPS > 0 else max(0, TIME_BUDGET - total_training_time)
 
-    print(f"\rstep {step:05d} ({pct_done:.1f}%) | loss: {debiased_smooth_loss:.6f} | lrm: {lrm:.2f} | dt: {dt*1000:.0f}ms | tok/sec: {tok_per_sec:,} | mfu: {mfu:.1f}% | epoch: {epoch} | remaining: {remaining:.0f}s    ", end="", flush=True)
+    remaining_label = "steps" if MAX_STEPS > 0 else "s"
+    print(f"\rstep {step:05d} ({pct_done:.1f}%) | loss: {debiased_smooth_loss:.6f} | lrm: {lrm:.2f} | dt: {dt*1000:.0f}ms | tok/sec: {tok_per_sec:,} | mfu: {mfu:.1f}% | epoch: {epoch} | remaining: {remaining:.0f}{remaining_label}    ", end="", flush=True)
+
+    curve_rows.append({
+        "step": step,
+        "progress": progress,
+        "train_loss": train_loss_f,
+        "smooth_train_loss": debiased_smooth_loss,
+        "dt_ms": dt * 1000.0,
+        "tok_per_sec": tok_per_sec,
+        "mfu_percent": mfu,
+    })
 
     # GC management (Python's GC causes ~500ms stalls)
     if step == 0:
@@ -599,8 +635,11 @@ while True:
 
     step += 1
 
+    if MAX_STEPS > 0 and step >= MAX_STEPS:
+        break
+
     # Time's up — but only stop after warmup steps so we don't count compilation
-    if step > 10 and total_training_time >= TIME_BUDGET:
+    if MAX_STEPS == 0 and step > 10 and total_training_time >= TIME_BUDGET:
         break
 
 print()  # newline after \r training log
@@ -628,3 +667,34 @@ print(f"total_tokens_M:   {total_tokens / 1e6:.1f}")
 print(f"num_steps:        {step}")
 print(f"num_params_M:     {num_params / 1e6:.1f}")
 print(f"depth:            {DEPTH}")
+print(f"activation:       {ACTIVATION}")
+
+if run_dir is not None:
+    curve_path = run_dir / "curve.tsv"
+    with curve_path.open("w") as f:
+        f.write("step\tprogress\ttrain_loss\tsmooth_train_loss\tdt_ms\ttok_per_sec\tmfu_percent\n")
+        for row in curve_rows:
+            f.write(
+                f"{row['step']}\t{row['progress']:.6f}\t{row['train_loss']:.8f}\t"
+                f"{row['smooth_train_loss']:.8f}\t{row['dt_ms']:.3f}\t"
+                f"{row['tok_per_sec']}\t{row['mfu_percent']:.6f}\n"
+            )
+    summary = {
+        "run_name": RUN_NAME,
+        "activation": ACTIVATION,
+        "val_bpb": float(val_bpb),
+        "training_seconds": float(total_training_time),
+        "total_seconds": float(t_end - t_start),
+        "peak_vram_mb": float(peak_vram_mb),
+        "mfu_percent": float(steady_state_mfu),
+        "total_tokens_M": float(total_tokens / 1e6),
+        "num_steps": int(step),
+        "num_params_M": float(num_params / 1e6),
+        "depth": int(DEPTH),
+        "total_batch_size": int(TOTAL_BATCH_SIZE),
+        "device_batch_size": int(DEVICE_BATCH_SIZE),
+        "time_budget": float(TIME_BUDGET),
+        "max_steps": int(MAX_STEPS),
+    }
+    with (run_dir / "summary.json").open("w") as f:
+        json.dump(summary, f, indent=2)

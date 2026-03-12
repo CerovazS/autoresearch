@@ -1,0 +1,17 @@
+{
+  "run_name": "relu2_baseline",
+  "activation": "relu2",
+  "val_bpb": 1.2199186037339895,
+  "training_seconds": 243.05511212348938,
+  "total_seconds": 300.736300945282,
+  "peak_vram_mb": 11701.95166015625,
+  "mfu_percent": 5.081527913537204,
+  "total_tokens_M": 52.4288,
+  "num_steps": 400,
+  "num_params_M": 50.332176,
+  "depth": 8,
+  "total_batch_size": 131072,
+  "device_batch_size": 32,
+  "time_budget": 300.0,
+  "max_steps": 400
+}
