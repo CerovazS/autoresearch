@@ -1,0 +1,35 @@
+{
+  "artifacts_dir": "artifacts/similarity_suite_20260313_002410/03_attn_v_from_q_l0",
+  "best_smooth_loss": 3.307129162428123,
+  "best_step": 1982,
+  "depth": 8,
+  "description": "Tie V to Q inside the most similar attention layer.",
+  "history_length": 2003,
+  "history_path": "artifacts/similarity_suite_20260313_002410/03_attn_v_from_q_l0/training_history.npz",
+  "mfu_percent": 4.376960780985716,
+  "name": "attn_v_from_q_l0",
+  "num_params_M": 50.070032,
+  "num_steps": 2003,
+  "peak_vram_mb": 3224.07177734375,
+  "rationale": {
+    "activation_cka": 0.8354849219322205,
+    "combined_score": 0.7516883015632629,
+    "layer_idx": 0,
+    "pair_name": "Q-V",
+    "source": "baseline_similarity",
+    "weight_cosine": 0.0005970137426629663
+  },
+  "run_dir": "artifacts/similarity_suite_20260313_002410/03_attn_v_from_q_l0",
+  "setup_seconds": 0.15722347599512432,
+  "sharing_plan": {
+    "attn_v_0": "attn_q_0"
+  },
+  "stop_reason": "training_budget",
+  "timed_wallclock_seconds": 180.15766662300302,
+  "total_seconds": 183.42604920099984,
+  "total_tokens_M": 32.817152,
+  "training_seconds": 180.04968059105886,
+  "val_loss": 3.2908729687333107,
+  "warmup_seconds": 0.8929120129978401,
+  "warmup_steps": 10
+}

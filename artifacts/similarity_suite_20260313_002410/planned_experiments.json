@@ -1,0 +1,79 @@
+[
+  {
+    "description": "Tie K to Q inside the most similar attention layer.",
+    "name": "attn_k_from_q_l2",
+    "rationale": {
+      "activation_cka": 0.8654511570930481,
+      "combined_score": 0.7816563844680786,
+      "layer_idx": 2,
+      "pair_name": "Q-K",
+      "source": "baseline_similarity",
+      "weight_cosine": 0.06054380536079407
+    },
+    "sharing_plan": {
+      "attn_k_2": "attn_q_2"
+    }
+  },
+  {
+    "description": "Tie V to Q inside the most similar attention layer.",
+    "name": "attn_v_from_q_l0",
+    "rationale": {
+      "activation_cka": 0.8354849219322205,
+      "combined_score": 0.7516883015632629,
+      "layer_idx": 0,
+      "pair_name": "Q-V",
+      "source": "baseline_similarity",
+      "weight_cosine": 0.0005970137426629663
+    },
+    "sharing_plan": {
+      "attn_v_0": "attn_q_0"
+    }
+  },
+  {
+    "description": "Tie V to K inside the most similar attention layer.",
+    "name": "attn_v_from_k_l1",
+    "rationale": {
+      "activation_cka": 0.8311251401901245,
+      "combined_score": 0.7482300400733948,
+      "layer_idx": 1,
+      "pair_name": "K-V",
+      "source": "baseline_similarity",
+      "weight_cosine": -0.000910367292817682
+    },
+    "sharing_plan": {
+      "attn_v_1": "attn_k_1"
+    }
+  },
+  {
+    "description": "Tie the second MLP expansion matrix to the most similar earlier one.",
+    "name": "mlp_cfc_share_l5_to_l6",
+    "rationale": {
+      "activation_cka": 0.9174932837486267,
+      "combined_score": 0.8137534856796265,
+      "dst_layer": 6,
+      "family": "mlp_cfc",
+      "source": "baseline_similarity",
+      "src_layer": 5,
+      "weight_cosine": 0.005068529862910509
+    },
+    "sharing_plan": {
+      "mlp_cfc_6": "mlp_cfc_5"
+    }
+  },
+  {
+    "description": "Tie the second MLP projection matrix to the most similar earlier one.",
+    "name": "mlp_cproj_share_l6_to_l7",
+    "rationale": {
+      "activation_cka": 0.676385223865509,
+      "combined_score": 0.6325205564498901,
+      "dst_layer": 7,
+      "family": "mlp_cproj",
+      "source": "baseline_similarity",
+      "src_layer": 6,
+      "weight_cosine": 0.0018527030479162931
+    },
+    "sharing_plan": {
+      "mlp_cproj_7": "mlp_cproj_6"
+    }
+  }
+]

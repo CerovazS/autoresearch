@@ -1,0 +1,36 @@
+{
+  "artifacts_dir": "artifacts/similarity_suite_20260313_002410/05_mlp_cfc_share_l5_to_l6",
+  "best_smooth_loss": 3.3159487021150063,
+  "best_step": 1982,
+  "depth": 8,
+  "description": "Tie the second MLP expansion matrix to the most similar earlier one.",
+  "history_length": 1998,
+  "history_path": "artifacts/similarity_suite_20260313_002410/05_mlp_cfc_share_l5_to_l6/training_history.npz",
+  "mfu_percent": 4.279670014235783,
+  "name": "mlp_cfc_share_l5_to_l6",
+  "num_params_M": 49.2836,
+  "num_steps": 1998,
+  "peak_vram_mb": 3215.06591796875,
+  "rationale": {
+    "activation_cka": 0.9174932837486267,
+    "combined_score": 0.8137534856796265,
+    "dst_layer": 6,
+    "family": "mlp_cfc",
+    "source": "baseline_similarity",
+    "src_layer": 5,
+    "weight_cosine": 0.005068529862910509
+  },
+  "run_dir": "artifacts/similarity_suite_20260313_002410/05_mlp_cfc_share_l5_to_l6",
+  "setup_seconds": 0.14770634299929952,
+  "sharing_plan": {
+    "mlp_cfc_6": "mlp_cfc_5"
+  },
+  "stop_reason": "training_budget",
+  "timed_wallclock_seconds": 180.13791715599655,
+  "total_seconds": 183.51555478899536,
+  "total_tokens_M": 32.735232,
+  "training_seconds": 180.02884697590343,
+  "val_loss": 3.3002693131566048,
+  "warmup_seconds": 1.011286849003227,
+  "warmup_steps": 10
+}

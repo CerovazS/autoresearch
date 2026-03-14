@@ -1,0 +1,28 @@
+{
+  "artifacts_dir": "artifacts/similarity_suite_20260313_002410/01_baseline",
+  "best_smooth_loss": 3.314378810970834,
+  "best_step": 1982,
+  "depth": 8,
+  "description": "3-minute baseline used to plan similarity-guided parameter sharing experiments.",
+  "history_length": 2043,
+  "history_path": "artifacts/similarity_suite_20260313_002410/01_baseline/training_history.npz",
+  "mfu_percent": 4.493332769866112,
+  "name": "baseline",
+  "num_params_M": 50.332176,
+  "num_steps": 2043,
+  "peak_vram_mb": 3221.57373046875,
+  "rationale": {
+    "source": "manual_baseline"
+  },
+  "run_dir": "artifacts/similarity_suite_20260313_002410/01_baseline",
+  "setup_seconds": 1.064963290002197,
+  "sharing_plan": {},
+  "stop_reason": "training_budget",
+  "timed_wallclock_seconds": 180.31231288700656,
+  "total_seconds": 214.22928211399994,
+  "total_tokens_M": 33.472512,
+  "training_seconds": 180.0705181249723,
+  "val_loss": 3.2906398996710777,
+  "warmup_seconds": 8.617267117006122,
+  "warmup_steps": 10
+}

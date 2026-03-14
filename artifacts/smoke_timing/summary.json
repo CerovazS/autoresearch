@@ -1,0 +1,28 @@
+{
+  "artifacts_dir": "artifacts/smoke_timing",
+  "best_smooth_loss": 7.422213094007151,
+  "best_step": 11,
+  "depth": 8,
+  "description": "Single training run.",
+  "history_length": 12,
+  "history_path": "artifacts/smoke_timing/training_history.npz",
+  "mfu_percent": 9.325957755135782,
+  "name": "single_run",
+  "num_params_M": 50.332176,
+  "num_steps": 12,
+  "peak_vram_mb": 3221.57373046875,
+  "rationale": {
+    "source": "manual_single"
+  },
+  "run_dir": "artifacts/smoke_timing",
+  "setup_seconds": 1.05539189800038,
+  "sharing_plan": {},
+  "stop_reason": "training_budget",
+  "timed_wallclock_seconds": 1.2088469800000894,
+  "total_seconds": 34.61737058500148,
+  "total_tokens_M": 0.196608,
+  "training_seconds": 1.0575005610007793,
+  "val_loss": 6.813482224941254,
+  "warmup_seconds": 7.729736819994287,
+  "warmup_steps": 2
+}

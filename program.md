@@ -2,6 +2,47 @@
 
 This is an experiment to have the LLM do its own research.
 
+## Current Campaign: Similarity-Guided Weight Sharing
+
+This campaign narrows the research loop to a specific hypothesis: if two transformer components have high similarity after a short baseline run, one of them may be unnecessary and can be replaced by the other through parameter sharing.
+
+For this campaign, preserve the useful generic workflow below, but apply these campaign-specific scope and objectives first:
+
+1. Start with a **baseline run of 3 minutes** using `train.py`.
+2. After the baseline, save a clear artifact bundle containing at least:
+   - final `val loss`
+   - `num_steps`
+   - total trained tokens
+   - per-step and per-time training-loss curves
+   - similarity plots/metrics between attention projections and MLP linears
+3. The similarity analysis must include, at minimum:
+   - within-layer attention comparisons `Q-K`, `Q-V`, `K-V`
+   - cross-layer comparisons for same-name components when relevant
+   - MLP linear similarities (at least the main MLP linears such as expansion/projection matrices)
+   - CKA-style activation similarity and, when useful, direct weight similarity
+4. Use the baseline similarity plots/metrics to **program the next experiments automatically**:
+   - identify the strongest similarity candidates
+   - convert them into concrete parameter-sharing experiments
+   - prefer experiments that directly test “can layer/component B be replaced by A?”
+5. Run **at least 6 experiments total** in the campaign, including the baseline.
+6. Each run must stay within **3.5 minutes wall-clock maximum**.
+   - For fair comparisons, use untimed warmup/compilation steps outside the measured budget.
+   - Record timed training with a monotonic high-resolution clock so the per-run comparison is reproducible and consistent.
+7. For every experiment, keep the training track so the campaign can compare:
+   - loss vs step
+   - loss vs time
+   - final validation outcome
+8. At the end, produce a concise report that explains:
+   - which similarities were strongest in the baseline
+   - which sharing substitutions were tested next
+   - how the substitutions changed validation loss, steps, tokens, and training dynamics
+   - final aggregate plots with one figure for `loss vs step` and one figure for `loss vs time` across all experiments
+
+The campaign is successful only if the resulting artifacts make it easy to answer both questions:
+
+- Which layers/components appear redundant under the similarity analysis?
+- Which actual parameter-sharing substitutions preserve or improve training behavior?
+
 ## Setup
 
 To set up a new experiment, work with the user to:

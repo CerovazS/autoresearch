@@ -1,0 +1,36 @@
+{
+  "artifacts_dir": "artifacts/similarity_suite_20260313_002410/06_mlp_cproj_share_l6_to_l7",
+  "best_smooth_loss": 3.3100007752691702,
+  "best_step": 1982,
+  "depth": 8,
+  "description": "Tie the second MLP projection matrix to the most similar earlier one.",
+  "history_length": 1995,
+  "history_path": "artifacts/similarity_suite_20260313_002410/06_mlp_cproj_share_l6_to_l7/training_history.npz",
+  "mfu_percent": 4.27324173332213,
+  "name": "mlp_cproj_share_l6_to_l7",
+  "num_params_M": 49.2836,
+  "num_steps": 1995,
+  "peak_vram_mb": 3215.56591796875,
+  "rationale": {
+    "activation_cka": 0.676385223865509,
+    "combined_score": 0.6325205564498901,
+    "dst_layer": 7,
+    "family": "mlp_cproj",
+    "source": "baseline_similarity",
+    "src_layer": 6,
+    "weight_cosine": 0.0018527030479162931
+  },
+  "run_dir": "artifacts/similarity_suite_20260313_002410/06_mlp_cproj_share_l6_to_l7",
+  "setup_seconds": 0.15962834999663755,
+  "sharing_plan": {
+    "mlp_cproj_7": "mlp_cproj_6"
+  },
+  "stop_reason": "training_budget",
+  "timed_wallclock_seconds": 180.13452974000393,
+  "total_seconds": 183.50440947800234,
+  "total_tokens_M": 32.68608,
+  "training_seconds": 180.02561911218072,
+  "val_loss": 3.2969004437327385,
+  "warmup_seconds": 0.9923804930003826,
+  "warmup_steps": 10
+}
